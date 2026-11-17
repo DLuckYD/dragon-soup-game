@@ -16,7 +16,9 @@ public enum TutorialID
     TalkToAdventurerToGetRequest,
     GiveItemToAdventurer,
     TalkToDarkEntity,
-    
+    FindCauldron,
+    FindAdventurer,
+    FindUpgradeStation,
 }
 public class TutorialTrigger : MonoBehaviour
 {

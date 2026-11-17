@@ -107,8 +107,21 @@ public class CookingStation : MonoBehaviour
             return;
         }
 
-        if (!CanCook(recipe, playerInventory))
+        bool hasIngredients = CanCook(recipe, playerInventory);
+
+        // Complete tutorial after selecting a recipe
+        DynamicTutorialManager.Instance?.CompleteTutorial(
+            TutorialID.ChooseRecipe
+        );
+
+        if (!hasIngredients)
         {
+            DynamicTutorialManager.Instance?.ShowTimedTutorial(
+                TutorialID.FindAdventurer,
+                "You need ingredients to cook. Find an adventurer!",
+                5f
+            );
+
             return;
         }
 
@@ -117,11 +130,6 @@ public class CookingStation : MonoBehaviour
 
         cookingState = CookingState.WaitingForIngredient;
         timer = addIngredientTime;
-
-        // Recipe successfully selected
-        DynamicTutorialManager.Instance?.CompleteTutorial(
-            TutorialID.ChooseRecipe
-        );
 
         if (cookBook != null)
             cookBook.CloseCookBook();
