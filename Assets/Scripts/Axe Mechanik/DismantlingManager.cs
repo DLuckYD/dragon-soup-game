@@ -62,12 +62,12 @@ public class DismantlingManager : MonoBehaviour
 
         hasQuestTutorialStarted = true;
 
-        DynamicTutorialManager.Instance?.ShowTutorial(
+        /*DynamicTutorialManager.Instance?.ShowTutorial(
             TutorialID.FindDismantleAxe,
-            "Some items can be dismantled into useful parts.",
-            "Find an axe",
-            "to get more reward items!"
-        );
+            "",
+            "Some items can be dismantled into useful parts. Find an axe to get more reward items!",
+            ""
+        );*/
     }
 
     private void Awake()
@@ -361,7 +361,7 @@ public class DismantlingManager : MonoBehaviour
 
             hasFoundAxe = true;
 
-            tutorial.CompleteTutorial(TutorialID.FindDismantleAxe);
+            //tutorial.CompleteTutorial(TutorialID.FindDismantleAxe);
 
             tutorial.ShowTutorial(
                 TutorialID.FindDismantleTarget,

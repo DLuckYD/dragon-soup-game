@@ -25,6 +25,7 @@ public class DynamicTutorialManager : MonoBehaviour
     { TutorialID.Movement, TutorialID.CameraLook },
     { TutorialID.CameraLook, TutorialID.FindCauldron },
     { TutorialID.TalkToAdventurerToGetRequest, TutorialID.FindUpgradeStation },
+    { TutorialID.GiveItemToAdventurer , TutorialID.FindDismantleAxe },
 };
 
     private void Awake()
@@ -211,6 +212,13 @@ public class DynamicTutorialManager : MonoBehaviour
                 ShowTimedTutorial(
                     id,
                     "Adventurers have different upgrade preferences. Find an upgrade station!",
+                    findUpgradeStationDuration
+                );
+                break;
+            case TutorialID.FindDismantleAxe:
+                ShowTimedTutorial(
+                    id,
+                    "Some items can be dismantled into parts. Find an axe to get more reward items!",
                     findUpgradeStationDuration
                 );
                 break;

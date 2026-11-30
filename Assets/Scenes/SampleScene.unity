@@ -3109,7 +3109,11 @@ MonoBehaviour:
   - {fileID: 267349055}
   pauseGameDuringCutscene: 1
   hideCursorDuringCutscene: 1
-  showCursorBeforeLoadingScene: 1
+  participantPanel: {fileID: 0}
+  participantIdInput: {fileID: 0}
+  startGameButton: {fileID: 0}
+  endingPanel: {fileID: 0}
+  returnToMainMenuButton: {fileID: 0}
 --- !u!114 &207974344
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3129,7 +3133,6 @@ MonoBehaviour:
   goodEndingPlayer: {fileID: 1521471383}
   fadeCanvasGroup: {fileID: 696970706}
   fadeOutDuration: 10
-  fadeInDuration: 0.5
   badEndingIfDarkEntityWasUsed: 1
   mainMenuSceneName: MainMenu
 --- !u!4 &222601876 stripped
@@ -4171,6 +4174,9 @@ MonoBehaviour:
   prefixText: {fileID: 1154472042}
   keyText: {fileID: 151827259}
   actionText: {fileID: 1048585860}
+  canvasGroup: {fileID: 807318786}
+  fadeInDuration: 0.25
+  fadeOutDuration: 0.4
 --- !u!1001 &300935679
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4659,7 +4665,6 @@ MonoBehaviour:
   adventurerNameText: {fileID: 1356516091}
   offerIntroText: {fileID: 1725573118}
   offerOutroText: {fileID: 590538487}
-  offerDebugText: {fileID: 830234487}
   offerIngredientIcon: {fileID: 1850694986}
   offerIngredientLine: {fileID: 1614917917}
   giveQuestButton: {fileID: 306524730}
@@ -9061,6 +9066,7 @@ MonoBehaviour:
   recipeProcessManager: {fileID: 734968605}
   cauldronUI: {fileID: 1221041479}
   addIngredientTime: 10
+  addIngredientAction: {fileID: 0}
 --- !u!114 &680585411
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9696,6 +9702,7 @@ GameObject:
   - component: {fileID: 807318783}
   - component: {fileID: 807318785}
   - component: {fileID: 807318784}
+  - component: {fileID: 807318786}
   m_Layer: 5
   m_Name: Popup
   m_TagString: Untagged
@@ -9762,6 +9769,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 807318782}
   m_CullTransparentMesh: 1
+--- !u!225 &807318786
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 807318782}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1001 &808138750
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12993,6 +13012,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
   notificationUI: {fileID: 297712699}
+  findCauldronDuration: 5
+  findAdventurerDuration: 5
+  findUpgradeStationDuration: 5
 --- !u!114 &1170203982
 MonoBehaviour:
   m_ObjectHideFlags: 0
