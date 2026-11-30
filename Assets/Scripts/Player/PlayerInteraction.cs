@@ -59,6 +59,7 @@ public class PlayerInteraction : MonoBehaviour
 
     void Update()
     {
+        GetLookedAtItem();
         if (upgradeAction.action.WasPressedThisFrame())
         {
             TryUpgradeItem();
@@ -176,14 +177,27 @@ public class PlayerInteraction : MonoBehaviour
         {
             nearbyAdventurer = adventurer;
 
-            OnInteraction?.Invoke(
-                TutorialID.TalkToAdventurer,
-                "Press",
-                talkAction.action.GetBindingDisplayString(),
-                "to talk to adventurer"
-            );
+            Debug.Log($"[INTERACTION] Entered adventurer: {adventurer.name} with state: {adventurer.State}");
+            if (adventurer.State.Equals(AdventurerState.Offered))
+            {
+                OnInteraction?.Invoke(
+                    TutorialID.TalkToAdventurerToGiveQuest,
+                    "Press",
+                    talkAction.action.GetBindingDisplayString(),
+                    "to talk to adventurer"
+                );
+            }
+            if (adventurer.State == AdventurerState.WaitingReward)
+            {
+                OnInteraction?.Invoke(
+                    TutorialID.TalkToAdventurerToGetRequest,
+                    "Press",
+                    talkAction.action.GetBindingDisplayString(),
+                    "to talk about the reward"
+                );
+            }
 
-            Debug.Log($"[INTERACTION] Entered adventurer: {adventurer.name}");
+            //Debug.Log($"[INTERACTION] Entered adventurer: {adventurer.name}");
         }
         
         DarkEntity entity = other.GetComponentInParent<DarkEntity>();
@@ -192,7 +206,7 @@ public class PlayerInteraction : MonoBehaviour
         {
             darkEntity = entity;
 
-            OnInteraction?.Invoke(TutorialID.TalkToDarkEntity, "Press", talkAction.action.GetBindingDisplayString(), "to talk to adventurer");
+            OnInteraction?.Invoke(TutorialID.TalkToDarkEntity, "Press", talkAction.action.GetBindingDisplayString(), "to talk to Dark Entity");
 
             Debug.Log($"[INTERACTION] Entered dark entity: {entity.name}");
         }
@@ -220,12 +234,12 @@ public class PlayerInteraction : MonoBehaviour
             {
                 nearbyItem = item;
 
-                OnInteraction?.Invoke(
-                    TutorialID.ItemPickUp,
-                    "Press",
-                    pickUpAction.action.GetBindingDisplayString(),
-                    "to pick up"
-                );
+                //OnInteraction?.Invoke(
+                //    TutorialID.ItemPickUp,
+                //    "Press",
+                //    pickUpAction.action.GetBindingDisplayString(),
+                //    "to pick up"
+                //);
                 Debug.Log($"[INTERACTION] Entered item pickup area: {item.name}");
             }
             return;
@@ -239,12 +253,12 @@ public class PlayerInteraction : MonoBehaviour
             {
                 nearbyItem = reward;
 
-                OnInteraction?.Invoke(
-                    TutorialID.ItemPickUp,
-                    "Press",
-                    pickUpAction.action.GetBindingDisplayString(),
-                    "to pick up"
-                );
+                //OnInteraction?.Invoke(
+                //    TutorialID.ItemPickUp,
+                //    "Press",
+                //    pickUpAction.action.GetBindingDisplayString(),
+                //    "to pick up"
+                //);
                 Debug.Log($"[INTERACTION] Entered item pickup area: {reward.name}");
             }
             Debug.LogWarning($"RewardItem '{reward.name}' has NULL itemData (triggered by collider '{other.name}')");
@@ -276,9 +290,11 @@ public class PlayerInteraction : MonoBehaviour
 
             nearbyAdventurer = null;
 
-            OnEndedInteraction?.Invoke(TutorialID.TalkToAdventurer);
+            OnEndedInteraction?.Invoke(TutorialID.TalkToAdventurerToGiveQuest);
+            OnEndedInteraction?.Invoke(TutorialID.TalkToAdventurerToGetRequest);
+            OnEndedInteraction?.Invoke(TutorialID.GiveItemToAdventurer);
         }
-        
+
         DarkEntity entity = other.GetComponentInParent<DarkEntity>();
 
         if (entity != null && entity == darkEntity)
@@ -311,10 +327,68 @@ public class PlayerInteraction : MonoBehaviour
 
                 nearbyItem = null;
 
-                OnEndedInteraction?.Invoke(TutorialID.ItemPickUp);
+                //OnEndedInteraction?.Invoke(TutorialID.ItemPickUp);
             }
         }
     }
+
+    private InventoryItem currentPickupTarget;
+
+    private void GetLookedAtItem()
+    {
+        InventoryItem item = null;
+
+        if (heldItem == null &&
+            (cookingStation == null || !cookingStation.IsWaitingForIngredient))
+        {
+            RaycastHit[] hits = Physics.RaycastAll(
+                playerCameraTransform.position,
+                playerCameraTransform.forward,
+                pickUpDistance,
+                pickUpLayerMask
+            );
+
+            System.Array.Sort(hits,
+                (a, b) => a.distance.CompareTo(b.distance));
+
+            foreach (var hit in hits)
+            {
+                InventoryItem candidate =
+                    hit.transform.GetComponentInParent<InventoryItem>();
+
+                if (candidate != null &&
+                    !candidate.isHeld &&
+                    !candidate.isInInventory)
+                {
+                    item = candidate;
+                    break;
+                }
+            }
+        }
+
+        if (item != currentPickupTarget)
+        {
+            if (currentPickupTarget != null)
+                OnEndedInteraction?.Invoke(TutorialID.ItemPickUp);
+
+            currentPickupTarget = item;
+        }
+
+        if (item != null &&
+            DynamicTutorialManager.Instance != null &&
+            !DynamicTutorialManager.Instance.IsCompleted(TutorialID.ItemPickUp) &&
+            !DynamicTutorialManager.Instance.IsActiveTutorial(TutorialID.ItemPickUp))
+        {
+            OnInteraction?.Invoke(
+                TutorialID.ItemPickUp,
+                "Press",
+                pickUpAction.action.GetBindingDisplayString(),
+                "to pick up"
+            );
+        }
+    }
+
+
 
     private void PickUpAndDrop()
     {
@@ -357,7 +431,7 @@ public class PlayerInteraction : MonoBehaviour
                                 TutorialID.AddToInventory
                             );
 
-                            OnEndedInteraction?.Invoke(TutorialID.ItemPickUp);
+                            //OnEndedInteraction?.Invoke(TutorialID.ItemPickUp);
 
                             Debug.Log("Stackable item added to inventory.");
                             return;
@@ -677,6 +751,13 @@ public class PlayerInteraction : MonoBehaviour
 
         RewardItem result = upgradeStation.UpgradeItem(reward);
 
+        PlaytestMetrics.Instance?.StationUsed(
+            upgradeStation.GetStationId,
+            reward.itemData != null ? reward.itemData.id : null,
+            upgradeStation.LastProcessSuccessful,
+            upgradeStation.LastItemWasDestroyed
+        );
+
         if (result == null)
         {
             Debug.Log("Item was destroyed or removed by station");
@@ -744,7 +825,15 @@ public class PlayerInteraction : MonoBehaviour
                     DynamicTutorialManager.Instance?.CompleteTutorial(
                         TutorialID.OpenCookBook
                     );
+
+                    DynamicTutorialManager.Instance?.ShowTutorial(
+                        TutorialID.ChooseRecipe,
+                        "Choose the",
+                        "Recipe",
+                        "to start cooking"
+                    );
                 }
+
             }
             else
             {

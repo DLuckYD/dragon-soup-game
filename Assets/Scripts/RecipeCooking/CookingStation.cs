@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class CookingStation : MonoBehaviour
 {
@@ -20,6 +21,8 @@ public class CookingStation : MonoBehaviour
     public static event Action<string> OnNextIngredient;
     public static event Action<string> OnSuccessfulCook;
     public static event Action<string> OnInventoryFull;
+
+    [SerializeField] private InputActionReference addIngredientAction;
 
     private Recipe activeRecipe;
     private int currentIngredientIndex = -1;
@@ -57,6 +60,9 @@ public class CookingStation : MonoBehaviour
         {
             OnMissingIngredients?.Invoke("You did not add the ingredient in time.");
             Debug.Log("[COOKING] Failed to add ingredient in time.");
+
+            PlaytestMetrics.Instance?.DishFailed("IngredientTimeout");
+            PlaytestMetrics.Instance?.MinigameCancelled();
 
             ResetCooking();
             return;
@@ -104,16 +110,53 @@ public class CookingStation : MonoBehaviour
             return;
         }
 
-        if (!CanCook(recipe, playerInventory))
+        bool hasIngredients = CanCook(recipe, playerInventory);
+
+        //PlaytestMetrics.Instance?.RecipeSelected(
+        //    recipe.id,
+        //    hasIngredients
+        //);
+
+        //GameEventLogger.Log(
+        //    category: "Cooking",
+        //    action: "RecipeSelected",
+        //    target: recipe.id,
+        //    data: new
+        //    {
+        //        recipeName = recipe.displayName,
+        //        hasIngredients = hasIngredients
+        //    },
+        //    position: transform.position
+        //);
+
+
+        // Complete tutorial after selecting a recipe
+        DynamicTutorialManager.Instance?.CompleteTutorial(
+            TutorialID.ChooseRecipe
+        );
+
+        if (!hasIngredients)
         {
+            DynamicTutorialManager.Instance?.ShowTimedTutorial(
+                TutorialID.FindAdventurer,
+                "You need ingredients to cook. Find an adventurer!",
+                5f
+            );
+
             return;
         }
 
         activeRecipe = recipe;
         currentIngredientIndex = 0;
 
+        PlaytestMetrics.Instance?.DishStarted(recipe.id);
+        PlaytestMetrics.Instance?.MinigameStarted(recipe.id);
+
         cookingState = CookingState.WaitingForIngredient;
         timer = addIngredientTime;
+
+        if (cookBook != null)
+            cookBook.CloseCookBook();
 
         if (cauldronUI != null)
         {
@@ -121,8 +164,13 @@ public class CookingStation : MonoBehaviour
             cauldronUI.ShowWaitingForIngredient(currentIngredientIndex, timer);
         }
 
-        if (cookBook != null)
-            cookBook.CloseCookBook();
+        // Show the next tutorial
+        DynamicTutorialManager.Instance?.ShowTutorial(
+            TutorialID.AddIngredient,
+            "Press",
+            addIngredientAction.action.GetBindingDisplayString(),
+            "to add an ingredient when the timer is red"
+        );
 
         Debug.Log("[COOKING] Started recipe: " + recipe.displayName);
     }
@@ -154,6 +202,24 @@ public class CookingStation : MonoBehaviour
         }
 
         playerInventory.RemoveItemDataAmount(ingredient.item, ingredient.amount);
+
+
+        //GameEventLogger.Log(
+        //    category: "Cooking",
+        //    action: "IngredientAdded",
+        //    target: ingredient.item.name,
+        //    data: new
+        //    {
+        //        amount = ingredient.amount,
+        //        recipeId = activeRecipe.id,
+        //        ingredientIndex = currentIngredientIndex
+        //    }
+        //);
+
+        // Complete the tutorial for adding an ingredient
+        DynamicTutorialManager.Instance?.CompleteTutorial(
+            TutorialID.AddIngredient
+        );
 
         float cookTime = ingredient.amount * ingredient.item.cookingTime;
 
@@ -216,6 +282,19 @@ public class CookingStation : MonoBehaviour
             cauldronUI.ShowRecipeFinished();
 
         Debug.Log("[COOKING] Recipe finished: " + activeRecipe.displayName);
+
+        PlaytestMetrics.Instance?.DishCompleted(activeRecipe.id);
+        PlaytestMetrics.Instance?.MinigameCompleted(activeRecipe.id);
+
+        //GameEventLogger.Log(
+        //    category: "Cooking",
+        //    action: "RecipeCompleted",
+        //    target: activeRecipe.id,
+        //    data: new
+        //    {
+        //        recipeName = activeRecipe.displayName
+        //    }
+        //);
 
         activeRecipe = null;
         currentIngredientIndex = -1;

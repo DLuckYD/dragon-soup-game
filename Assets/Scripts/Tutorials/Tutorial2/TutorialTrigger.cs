@@ -10,10 +10,18 @@ public enum TutorialID
     DropFromInventory,
     OpenCookBook,
     ChooseRecipe,
+    AddIngredient,
     UpgradeItem,
-    TalkToAdventurer,
+    TalkToAdventurerToGiveQuest,
+    TalkToAdventurerToGetRequest,
+    GiveItemToAdventurer,
     TalkToDarkEntity,
-    GiveItemToAdventurer
+    FindCauldron,
+    FindAdventurer,
+    FindUpgradeStation,
+    DismantleItem,
+    FindDismantleAxe,
+    FindDismantleTarget,
 }
 public class TutorialTrigger : MonoBehaviour
 {
