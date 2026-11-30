@@ -263,6 +263,7 @@ public class QuestUI : MonoBehaviour
 
         if (questManager == null || currentNpc == null)
             return;
+        PlaytestMetrics.Instance?.QuestOfferAbandoned();
 
         questManager.DismissNpc(currentNpc);
     }

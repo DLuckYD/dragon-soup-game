@@ -187,7 +187,7 @@ public class PlayerInteraction : MonoBehaviour
                     "to talk to adventurer"
                 );
             }
-            if (adventurer.State.Equals(AdventurerState.WaitingReward))
+            if (adventurer.State == AdventurerState.WaitingReward)
             {
                 OnInteraction?.Invoke(
                     TutorialID.TalkToAdventurerToGetRequest,
@@ -195,15 +195,6 @@ public class PlayerInteraction : MonoBehaviour
                     talkAction.action.GetBindingDisplayString(),
                     "to talk about the reward"
                 );
-                if(heldItem != null && heldItem is RewardItem questReward)
-                {
-                    OnInteraction?.Invoke(
-                        TutorialID.GiveItemToAdventurer,
-                        "Press",
-                        talkAction.action.GetBindingDisplayString(),
-                        "to give the requested item"
-                    );
-                }
             }
 
             //Debug.Log($"[INTERACTION] Entered adventurer: {adventurer.name}");
@@ -301,6 +292,7 @@ public class PlayerInteraction : MonoBehaviour
 
             OnEndedInteraction?.Invoke(TutorialID.TalkToAdventurerToGiveQuest);
             OnEndedInteraction?.Invoke(TutorialID.TalkToAdventurerToGetRequest);
+            OnEndedInteraction?.Invoke(TutorialID.GiveItemToAdventurer);
         }
 
         DarkEntity entity = other.GetComponentInParent<DarkEntity>();
@@ -758,6 +750,13 @@ public class PlayerInteraction : MonoBehaviour
         Debug.Log($"[UPGRADE] Item before: {reward.name}, Value={reward.Value}, State={reward.CurrentState}");
 
         RewardItem result = upgradeStation.UpgradeItem(reward);
+
+        PlaytestMetrics.Instance?.StationUsed(
+            upgradeStation.GetStationId,
+            reward.itemData != null ? reward.itemData.id : null,
+            upgradeStation.LastProcessSuccessful,
+            upgradeStation.LastItemWasDestroyed
+        );
 
         if (result == null)
         {

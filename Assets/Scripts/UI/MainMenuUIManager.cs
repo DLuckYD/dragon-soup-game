@@ -12,7 +12,8 @@ public class MainMenuUIManager : MonoBehaviour
 
     [Header("Panels")]
     [SerializeField] private GameObject startScreenPanel;
-    [SerializeField] private GameObject playScreenPanel;
+    //[SerializeField] private GameObject playScreenPanel;
+    [SerializeField] private PlayScreenPanelController PlayScreenPanelController;
     [SerializeField] private GameObject settingsScreenPanel;
     [SerializeField] private GameObject achievementsScreenPanel;
     [SerializeField] private GameObject creditsScreenPanel;
@@ -31,7 +32,7 @@ public class MainMenuUIManager : MonoBehaviour
     private void HideAllScreens()
     {
         startScreenPanel.SetActive(false);
-        playScreenPanel.SetActive(false);
+        //playScreenPanel.SetActive(false);
         settingsScreenPanel.SetActive(false);
         achievementsScreenPanel.SetActive(false);
         creditsScreenPanel.SetActive(false);
@@ -45,9 +46,11 @@ public class MainMenuUIManager : MonoBehaviour
 
     public void ShowPlayScreen()
     {
-        WwiseAudioManager.Instance.PostEvent("Ui_Button_Clicked", gameObject);
-        HideAllScreens();
-        playScreenPanel.SetActive(true);
+        //WwiseAudioManager.Instance.PostEvent("Ui_Button_Clicked", gameObject);
+        //HideAllScreens();
+        //playScreenPanel.SetActive(true);
+
+        PlayScreenPanelController.CreateNewGame();
     }
 
     public void ShowSettingsScreen()

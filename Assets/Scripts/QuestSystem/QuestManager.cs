@@ -94,6 +94,7 @@ public class QuestManager : MonoBehaviour
 
     private class ActiveQuest
     {
+        public string metricsId;
         public AdventurerNPC npc;
 
         public IngredientData ingredient;
@@ -203,10 +204,17 @@ public class QuestManager : MonoBehaviour
             ingredientName = quest.ingredient != null ? quest.ingredient.displayName : "Ingredient",
             amount = quest.amount,
             difficultyLevel = quest.difficultyLevel,
-            haggleAttemptsLeft = rewardTradeManager.GetAttemptsLeft(npc) 
+            haggleAttemptsLeft = rewardTradeManager != null
+                ? rewardTradeManager.GetAttemptsLeft(npc)
+                : RewardTradeManager.DefaultHaggleAttempts
         };
 
         questUI.OpenReturnUI(npc, info);
+
+        DynamicTutorialManager.Instance?.CompleteTutorial(
+            TutorialID.TalkToAdventurerToGetRequest
+        );
+
         return true;
     }
 
@@ -346,6 +354,28 @@ public class QuestManager : MonoBehaviour
         activeQuests[npc] = quest;
         offerPreviews.Remove(npc);
 
+        Recipe questRecipe = preview.recipe != null
+    ? preview.recipe
+    : currentActiveRecipe;
+
+        if (questRecipe != null)
+        {
+            PlaytestMetrics.Instance?.RecipeQuestStarted(questRecipe.id);
+        }
+
+        quest.metricsId = PlaytestMetrics.Instance?.QuestAccepted(
+            npc.Data != null ? npc.Data.id : npc.name
+        );
+
+        if (npc.Data != null)
+        {
+            PlaytestMetrics.Instance?.SetQuestPreferences(
+                quest.metricsId,
+                npc.Data.preferredRewardItemId,
+                npc.Data.preferredItemState.ToString()
+            );
+        }
+
         npc.SetState(AdventurerState.InProgress);
 
         // The spawner controls queue positions and visibility.
@@ -383,6 +413,8 @@ public class QuestManager : MonoBehaviour
         if (npc.State != AdventurerState.WaitingReward)
             return;
 
+        PlaytestMetrics.Instance?.QuestPending(quest.metricsId);
+
         FinishQuest(npc);
     }
 
@@ -406,11 +438,35 @@ public class QuestManager : MonoBehaviour
 
         InventoryItem heldItem = playerInteraction != null ? playerInteraction.getHeldItem() : null;
 
+        // Capture item data before processing the trade.
+        RewardItem offeredReward = heldItem as RewardItem;
+
+        string itemId = heldItem != null && heldItem.itemData != null
+            ? heldItem.itemData.id
+            : null;
+
+        object itemValue = offeredReward != null
+            ? offeredReward.Value
+            : null;
+
+        string itemState = offeredReward != null
+            ? offeredReward.CurrentState.ToString()
+            : null;
+
         RewardTradeSubmitResult tradeResult = rewardTradeManager.SubmitReward(
             npc,
             heldItem,
             quest.difficultyLevel
         );
+
+        PlaytestMetrics.Instance?.RewardAttempted(
+            quest.metricsId,
+            itemId,
+            itemValue,
+            itemState,
+            tradeResult.outcome.ToString()
+        );
+
 
         Debug.Log("[QUEST TRADE] " + tradeResult.message);
 
@@ -423,7 +479,7 @@ public class QuestManager : MonoBehaviour
                 questUI?.ShowRewardTradeFeedback(tradeResult);
                 CompleteSuccessfulTrade(npc, quest, tradeResult.rewardItem);
 
-                DynamicTutorialManager.Instance?.HideTutorial(
+                DynamicTutorialManager.Instance?.CompleteTutorial(
                     TutorialID.GiveItemToAdventurer
                 );
                 break;
@@ -465,6 +521,16 @@ public class QuestManager : MonoBehaviour
 
         HaggleRollResult rollResult = rewardTradeManager.RollHaggle(npc);
 
+        if (rollResult.outcome != HaggleRollOutcome.NoPendingHaggle)
+        {
+            PlaytestMetrics.Instance?.HaggleAttempted(
+                quest.metricsId,
+                rollResult.outcome == HaggleRollOutcome.Success,
+                rollResult.roll,
+                rollResult.attemptsLeft
+            );
+        }
+
         Debug.Log(
             "[QUEST HAGGLE] " +
             rollResult.message +
@@ -489,6 +555,9 @@ public class QuestManager : MonoBehaviour
             case HaggleRollOutcome.FailedNoAttemptsLeft:
                 // Failed twice. Adventurer leaves without giving the ingredient.
                 questUI?.ShowHaggleRollFeedback(rollResult);
+
+                PlaytestMetrics.Instance?.QuestFailed(quest.metricsId);
+
                 FinishQuest(npc);
                 break;
 
@@ -925,40 +994,128 @@ public class QuestManager : MonoBehaviour
         Debug.Log("[QUEST] Adventurer returned: " + GetNpcDebugName(quest.npc));
     }
 
-    
+
+    //private void CompleteSuccessfulTrade(
+    //    AdventurerNPC npc,
+    //    ActiveQuest quest,
+    //    InventoryItem rewardItem)
+    //{
+    //    if (npc == null || quest == null)
+    //        return;
+
+    //    RewardItem acceptedReward = rewardItem as RewardItem;
+
+    //    PlaytestMetrics.Instance?.RewardAccepted(
+    //        quest.metricsId,
+    //        rewardItem != null && rewardItem.itemData != null
+    //            ? rewardItem.itemData.id
+    //            : null,
+    //        acceptedReward != null ? acceptedReward.Value : null,
+    //        acceptedReward != null
+    //            ? acceptedReward.CurrentState.ToString()
+    //            : null
+    //    );
+
+    //    if (rewardItem != null)
+    //    {
+    //        // Notify other systems that the reward item was consumed.
+    //        OnRewardConsumed?.Invoke(rewardItem);
+
+    //        // Remove one item amount from inventory data if this item is stored in inventory.
+    //        if (rewardItem.isInInventory && playerInventory != null)
+    //        {
+    //            playerInventory.RemoveItemDataAmount(rewardItem.itemData, 1);
+    //        }
+
+    //        // Destroy the physical/held reward item object.
+    //        Destroy(rewardItem.gameObject);
+    //    }
+
+    //    PlaytestMetrics.Instance?.RewardGiven(
+    //        quest.metricsId,
+    //        rewardItem != null && rewardItem.itemData != null
+    //            ? rewardItem.itemData.id
+    //            : null
+    //    );
+
+    //    PlaytestMetrics.Instance?.QuestCompleted(
+    //        quest.metricsId
+    //    );
+
+    //    // The adventurer accepted the reward.
+    //    // Now give the promised ingredient to the player.
+    //    houseSpawner?.SpawnObject(quest.ingredient, quest.amount);
+
+    //    // Trade session is no longer needed.
+    //    rewardTradeManager?.ClearSession(npc);
+
+    //    FinishQuest(npc);
+    //}
+
     private void CompleteSuccessfulTrade(
-        AdventurerNPC npc,
-        ActiveQuest quest,
-        InventoryItem rewardItem)
+    AdventurerNPC npc,
+    ActiveQuest quest,
+    InventoryItem rewardItem)
     {
         if (npc == null || quest == null)
             return;
 
+        // Capture item data before destroying the object.
+        RewardItem acceptedReward = rewardItem as RewardItem;
+
+        string itemId = rewardItem != null && rewardItem.itemData != null
+            ? rewardItem.itemData.id
+            : null;
+
+        object itemValue = acceptedReward != null
+            ? acceptedReward.Value
+            : null;
+
+        string itemState = acceptedReward != null
+            ? acceptedReward.CurrentState.ToString()
+            : null;
+
+        // Record accepted reward metrics.
+        PlaytestMetrics.Instance?.RewardAccepted(
+            quest.metricsId,
+            itemId,
+            itemValue,
+            itemState
+        );
+
         if (rewardItem != null)
         {
-            // Notify other systems that the reward item was consumed.
             OnRewardConsumed?.Invoke(rewardItem);
 
-            // Remove one item amount from inventory data if this item is stored in inventory.
             if (rewardItem.isInInventory && playerInventory != null)
             {
                 playerInventory.RemoveItemDataAmount(rewardItem.itemData, 1);
             }
 
-            // Destroy the physical/held reward item object.
             Destroy(rewardItem.gameObject);
         }
 
-        // The adventurer accepted the reward.
-        // Now give the promised ingredient to the player.
-        houseSpawner?.SpawnObject(quest.ingredient, quest.amount);
+        // Record quest completion metrics.
+        PlaytestMetrics.Instance?.RewardGiven(
+            quest.metricsId,
+            itemId
+        );
 
-        // Trade session is no longer needed.
+        PlaytestMetrics.Instance?.QuestCompleted(
+            quest.metricsId
+        );
+
+        // Give promised ingredients to the player.
+        houseSpawner?.SpawnObject(
+            quest.ingredient,
+            quest.amount
+        );
+
         rewardTradeManager?.ClearSession(npc);
 
         FinishQuest(npc);
     }
-    
+
     private void FinishQuest(AdventurerNPC npc)
     {
         if (npc == null)

@@ -61,6 +61,9 @@ public class CookingStation : MonoBehaviour
             OnMissingIngredients?.Invoke("You did not add the ingredient in time.");
             Debug.Log("[COOKING] Failed to add ingredient in time.");
 
+            PlaytestMetrics.Instance?.DishFailed("IngredientTimeout");
+            PlaytestMetrics.Instance?.MinigameCancelled();
+
             ResetCooking();
             return;
         }
@@ -109,6 +112,24 @@ public class CookingStation : MonoBehaviour
 
         bool hasIngredients = CanCook(recipe, playerInventory);
 
+        //PlaytestMetrics.Instance?.RecipeSelected(
+        //    recipe.id,
+        //    hasIngredients
+        //);
+
+        //GameEventLogger.Log(
+        //    category: "Cooking",
+        //    action: "RecipeSelected",
+        //    target: recipe.id,
+        //    data: new
+        //    {
+        //        recipeName = recipe.displayName,
+        //        hasIngredients = hasIngredients
+        //    },
+        //    position: transform.position
+        //);
+
+
         // Complete tutorial after selecting a recipe
         DynamicTutorialManager.Instance?.CompleteTutorial(
             TutorialID.ChooseRecipe
@@ -127,6 +148,9 @@ public class CookingStation : MonoBehaviour
 
         activeRecipe = recipe;
         currentIngredientIndex = 0;
+
+        PlaytestMetrics.Instance?.DishStarted(recipe.id);
+        PlaytestMetrics.Instance?.MinigameStarted(recipe.id);
 
         cookingState = CookingState.WaitingForIngredient;
         timer = addIngredientTime;
@@ -178,6 +202,19 @@ public class CookingStation : MonoBehaviour
         }
 
         playerInventory.RemoveItemDataAmount(ingredient.item, ingredient.amount);
+
+
+        //GameEventLogger.Log(
+        //    category: "Cooking",
+        //    action: "IngredientAdded",
+        //    target: ingredient.item.name,
+        //    data: new
+        //    {
+        //        amount = ingredient.amount,
+        //        recipeId = activeRecipe.id,
+        //        ingredientIndex = currentIngredientIndex
+        //    }
+        //);
 
         // Complete the tutorial for adding an ingredient
         DynamicTutorialManager.Instance?.CompleteTutorial(
@@ -245,6 +282,19 @@ public class CookingStation : MonoBehaviour
             cauldronUI.ShowRecipeFinished();
 
         Debug.Log("[COOKING] Recipe finished: " + activeRecipe.displayName);
+
+        PlaytestMetrics.Instance?.DishCompleted(activeRecipe.id);
+        PlaytestMetrics.Instance?.MinigameCompleted(activeRecipe.id);
+
+        //GameEventLogger.Log(
+        //    category: "Cooking",
+        //    action: "RecipeCompleted",
+        //    target: activeRecipe.id,
+        //    data: new
+        //    {
+        //        recipeName = activeRecipe.displayName
+        //    }
+        //);
 
         activeRecipe = null;
         currentIngredientIndex = -1;

@@ -19,6 +19,9 @@ public enum TutorialID
     FindCauldron,
     FindAdventurer,
     FindUpgradeStation,
+    DismantleItem,
+    FindDismantleAxe,
+    FindDismantleTarget,
 }
 public class TutorialTrigger : MonoBehaviour
 {

@@ -13,23 +13,17 @@ public class IntroCutsceneStarter : MonoBehaviour
     private void Awake()
     {
         if (cutscenePlayer == null)
-            cutscenePlayer = FindObjectOfType<CutscenePlayer>();
+            cutscenePlayer = FindFirstObjectByType<CutscenePlayer>();
     }
 
     public void PlayIntro()
     {
-        if (cutscenePlayer == null)
+        if (cutscenePlayer == null || introPlayer == null)
         {
-            Debug.LogWarning("[IntroCutsceneStarter] CutscenePlayer is not assigned.");
+            Debug.LogError("[IntroCutsceneStarter] CutscenePlayer or intro VideoPlayer is missing.");
             return;
         }
 
-        if (introPlayer == null)
-        {
-            Debug.LogWarning("[IntroCutsceneStarter] Intro VideoPlayer is not assigned.");
-            return;
-        }
-
-        cutscenePlayer.PlayAndLoadScene(introPlayer, gameplaySceneName);
+        cutscenePlayer.PlayIntro(introPlayer, gameplaySceneName);
     }
 }

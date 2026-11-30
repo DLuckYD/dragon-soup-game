@@ -32,6 +32,44 @@ public class DismantlingManager : MonoBehaviour
 
     private string lastFailReason = "";
 
+    private bool hasQuestTutorialStarted;
+    private bool hasFoundAxe;
+    private bool isFindTargetTutorialVisible;
+
+    private QuestManager questManager;
+
+    private void Start()
+    {
+        questManager = QuestManager.Instance;
+
+        if (questManager != null)
+            questManager.OnQuestAccepted += OnQuestAccepted;
+    }
+
+    private void OnDestroy()
+    {
+        if (questManager != null)
+            questManager.OnQuestAccepted -= OnQuestAccepted;
+    }
+
+    private void OnQuestAccepted(AdventurerNPC npc)
+    {
+        if (hasQuestTutorialStarted)
+            return;
+
+        if (DynamicTutorialManager.Instance?.IsCompleted(TutorialID.DismantleItem) == true)
+            return;
+
+        hasQuestTutorialStarted = true;
+
+        DynamicTutorialManager.Instance?.ShowTutorial(
+            TutorialID.FindDismantleAxe,
+            "Some items can be dismantled into useful parts.",
+            "Find an axe",
+            "to get more reward items!"
+        );
+    }
+
     private void Awake()
     {
         if (playerInteraction == null)
@@ -46,6 +84,7 @@ public class DismantlingManager : MonoBehaviour
 
     private void Update()
     {
+        UpdateDismantleTutorial();
         HandleDismantling();
     }
 
@@ -166,6 +205,17 @@ public class DismantlingManager : MonoBehaviour
                     WwiseAudioManager.Instance.PostEvent("Item_Demolished", gameObject);
 
                 completedTarget.Dismantle();
+
+                DynamicTutorialManager.Instance?.HideTutorial(
+                    TutorialID.FindDismantleTarget
+                );
+
+                DynamicTutorialManager.Instance?.CompleteTutorial(
+                    TutorialID.DismantleItem
+                );
+
+                isDismantleTutorialVisible = false;
+                isFindTargetTutorialVisible = false;
             }
         }
     }
@@ -287,5 +337,98 @@ public class DismantlingManager : MonoBehaviour
 
         lastFailReason = message;
         Debug.LogWarning(message);
+    }
+
+    private bool isDismantleTutorialVisible;
+
+    private void UpdateDismantleTutorial()
+    {
+        if (!hasQuestTutorialStarted)
+            return;
+
+        var tutorial = DynamicTutorialManager.Instance;
+
+        if (tutorial == null || tutorial.IsCompleted(TutorialID.DismantleItem))
+            return;
+
+        bool hasAxe = IsHoldingRequiredItem(out _);
+
+        // Step 1: Find and equip the axe.
+        if (!hasFoundAxe)
+        {
+            if (!hasAxe)
+                return;
+
+            hasFoundAxe = true;
+
+            tutorial.CompleteTutorial(TutorialID.FindDismantleAxe);
+
+            tutorial.ShowTutorial(
+                TutorialID.FindDismantleTarget,
+                "Find",
+                "an item",
+                "you can dismantle"
+            );
+
+            isFindTargetTutorialVisible = true;
+        }
+
+        // The player must hold the axe to continue.
+        if (!hasAxe)
+        {
+            if (isDismantleTutorialVisible)
+            {
+                tutorial.HideTutorial(TutorialID.DismantleItem);
+                isDismantleTutorialVisible = false;
+            }
+
+            return;
+        }
+
+        DismantleTarget target = GetDismantleTargetInFront();
+        bool canDismantle = target != null && target.Recipe != null;
+
+        // Step 2: The player found a dismantlable item.
+        if (canDismantle)
+        {
+            if (isDismantleTutorialVisible)
+                return;
+
+            if (isFindTargetTutorialVisible)
+            {
+                tutorial.HideTutorial(TutorialID.FindDismantleTarget);
+                isFindTargetTutorialVisible = false;
+            }
+
+            isDismantleTutorialVisible = true;
+
+            tutorial.ShowTutorial(
+                TutorialID.DismantleItem,
+                "Hold",
+                dismantleAction.action.GetBindingDisplayString(),
+                "to dismantle the item"
+            );
+        }
+        else
+        {
+            // The player is no longer looking at a dismantlable item.
+            if (isDismantleTutorialVisible)
+            {
+                tutorial.HideTutorial(TutorialID.DismantleItem);
+                isDismantleTutorialVisible = false;
+            }
+
+            if (!isFindTargetTutorialVisible)
+            {
+                tutorial.ShowTutorial(
+                    TutorialID.FindDismantleTarget,
+                    "Find",
+                    "an item",
+                    "you can dismantle"
+                );
+
+                isFindTargetTutorialVisible = true;
+            }
+        }
     }
 }
