@@ -9,6 +9,11 @@ public class ImageTutorialManager : MonoBehaviour
     [SerializeField] private ImageTutorialWindow windowPrefab;
     [SerializeField] private ScrollRect scrollRect;
 
+    [Header("Navigation")]
+    [SerializeField] private Button nextWindowButton;
+    [SerializeField] private Button previousWindowButton;
+    [SerializeField] private Button closeWindowButton;
+
     [Header("Testing")]
     [SerializeField] private ImageTutorialData testTutorial;
 
@@ -17,9 +22,16 @@ public class ImageTutorialManager : MonoBehaviour
 
     private bool isTutorialOpen;
 
+    private int currentPageIndex;
+    private int totalPages;
+
     private void Start()
     {
         tutorialPanel.SetActive(false);
+
+        nextWindowButton.onClick.AddListener(NextWindow);
+        previousWindowButton.onClick.AddListener(PreviousWindow);
+        closeWindowButton.onClick.AddListener(CloseTutorial);
     }
 
     public void ShowTutorial(ImageTutorialData tutorial)
@@ -40,7 +52,6 @@ public class ImageTutorialManager : MonoBehaviour
 
         tutorialPanel.SetActive(true);
 
-        // Unlock cursor
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
@@ -54,18 +65,70 @@ public class ImageTutorialManager : MonoBehaviour
             window.Initialize(page);
         }
 
-        // Update UI layout
+        totalPages = tutorial.Pages.Count;
+        currentPageIndex = 0;
+
         Canvas.ForceUpdateCanvases();
 
         if (scrollRect != null)
         {
+            scrollRect.StopMovement();
             scrollRect.horizontalNormalizedPosition = 0f;
         }
+
+        UpdateNavigationButtons();
     }
 
-    public void CLickTutorialCloseButton()
+    public void NextWindow()
     {
-        
+        if (!isTutorialOpen || currentPageIndex >= totalPages - 1)
+            return;
+
+        currentPageIndex++;
+
+        UpdatePagePosition();
+        UpdateNavigationButtons();
+    }
+    
+    public void PreviousWindow()
+    {
+        Debug.Log($"[PREVIOUS] Clicked! Current index: {currentPageIndex}");
+
+        if (!isTutorialOpen || currentPageIndex <= 0)
+            return;
+
+        currentPageIndex--;
+
+        UpdatePagePosition();
+        UpdateNavigationButtons();
+
+        Debug.Log($"[PREVIOUS] New index: {currentPageIndex}");
+    }
+
+    private void UpdatePagePosition()
+    {
+        if (scrollRect == null || totalPages <= 1)
+            return;
+
+        scrollRect.StopMovement();
+
+        scrollRect.horizontalNormalizedPosition =
+            (float)currentPageIndex / (totalPages - 1);
+    }
+
+    private void UpdateNavigationButtons()
+    {
+        if (nextWindowButton != null)
+        {
+            nextWindowButton.interactable =
+                currentPageIndex < totalPages - 1;
+        }
+
+        if (previousWindowButton != null)
+        {
+            previousWindowButton.interactable =
+                currentPageIndex > 0;
+        }
     }
 
     public void CloseTutorial()
@@ -77,7 +140,6 @@ public class ImageTutorialManager : MonoBehaviour
 
         tutorialPanel.SetActive(false);
 
-        // Restore cursor
         Cursor.lockState = previousLockState;
         Cursor.visible = previousCursorVisibility;
     }
@@ -86,23 +148,31 @@ public class ImageTutorialManager : MonoBehaviour
     {
         foreach (Transform child in contentParent)
         {
+            child.gameObject.SetActive(false);
             Destroy(child.gameObject);
         }
     }
 
-    // Temporary testing
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Z))
         {
             if (isTutorialOpen)
-            {
                 CloseTutorial();
-            }
             else
-            {
                 ShowTutorial(testTutorial);
-            }
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (nextWindowButton != null)
+            nextWindowButton.onClick.RemoveListener(NextWindow);
+
+        if (previousWindowButton != null)
+            previousWindowButton.onClick.RemoveListener(PreviousWindow);
+
+        if (closeWindowButton != null)
+            closeWindowButton.onClick.RemoveListener(CloseTutorial);
     }
 }
