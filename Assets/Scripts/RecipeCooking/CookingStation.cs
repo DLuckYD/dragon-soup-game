@@ -142,6 +142,8 @@ public class CookingStation : MonoBehaviour
                 "You need ingredients to cook. Find an adventurer!",
                 5f
             );
+            
+            VideoTutorialManager.Instance?.ShowTutorial(TutorialID.FindAdventurer);
 
             return;
         }
@@ -171,6 +173,8 @@ public class CookingStation : MonoBehaviour
             addIngredientAction.action.GetBindingDisplayString(),
             "to add an ingredient when the timer is red"
         );
+        
+        VideoTutorialManager.Instance?.ShowTutorial(TutorialID.AddIngredient);
 
         Debug.Log("[COOKING] Started recipe: " + recipe.displayName);
     }

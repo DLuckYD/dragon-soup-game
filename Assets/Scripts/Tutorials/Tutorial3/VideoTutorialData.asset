@@ -13,35 +13,105 @@ MonoBehaviour:
   m_Name: VideoTutorialData
   m_EditorClassIdentifier: Assembly-CSharp::VideoTutorialData
   pages:
-  - video: {fileID: 32900000, guid: c2e93c1efa900c44488575353e68a3b9, type: 3}
-    tutorialNumber: 1
-    tutorialName: Tutorial 1
-    tutorialDescription: 'Tutorial 1 Tutorial 1 Tutorial 1 Tutorial 1 Tutorial 1
-      Tutorial 1 Tutorial 1 Tutorial 1 Tutorial 1 Tutorial 1 Tutorial 1 Tutorial
-      1 Tutorial 1 Tutorial 1 Tutorial 1 Tutorial 1 Tutorial 1 Tutorial 1 Tutorial
-      1 '
-    loopVideo: 0
-  - video: {fileID: 32900000, guid: e936f65f07b7f874b9ed022d224a2802, type: 3}
-    tutorialNumber: 2
-    tutorialName: Tutorial 2
-    tutorialDescription: 'Tutorial 2 Tutorial 2 Tutorial 2 Tutorial 2 Tutorial 2
-      Tutorial 2 Tutorial 2 Tutorial 2 '
+  - tutorialId: 0
+    tutorialNumber: 0
+    tutorialName: Movement
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
     loopVideo: 1
-  - video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
-    tutorialNumber: 3
-    tutorialName: Tutorial 3
-    tutorialDescription: 'Tutorial 3 Tutorial 3 Tutorial 3 Tutorial 3 Tutorial 3
-      Tutorial 3 '
-    loopVideo: 0
-  - video: {fileID: 32900000, guid: 40f621a15596193468cd2c89b7bf6eb5, type: 3}
-    tutorialNumber: 4
-    tutorialName: Tutorial 4
-    tutorialDescription: 'Tutorial 4 Tutorial 4 Tutorial 4 Tutorial 4 Tutorial 4
-      Tutorial 4 Tutorial 4 Tutorial 4 Tutorial 4 Tutorial 4 Tutorial 4 Tutorial
-      4 '
-    loopVideo: 0
-  - video: {fileID: 32900000, guid: c2e93c1efa900c44488575353e68a3b9, type: 3}
-    tutorialNumber: 4
-    tutorialName: Tutorial 4
-    tutorialDescription: 'Tutorial 5 Tutorial 5 Tutorial 5 Tutorial 5 Tutorial 5 '
+  - tutorialId: 1
+    tutorialNumber: 0
+    tutorialName: Camera Look
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 2
+    tutorialNumber: 0
+    tutorialName: Item Pick Up
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 4
+    tutorialNumber: 0
+    tutorialName: Add to Inventory
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 7
+    tutorialNumber: 0
+    tutorialName: Choose Recipe
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 8
+    tutorialNumber: 0
+    tutorialName: Add Ingredient
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 9
+    tutorialNumber: 0
+    tutorialName: Upgrade Item
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 11
+    tutorialNumber: 0
+    tutorialName: Talk to Get Request
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 6
+    tutorialNumber: 0
+    tutorialName: Open Cook Book
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 13
+    tutorialNumber: 0
+    tutorialName: Talk To Dark Entity
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 14
+    tutorialNumber: 0
+    tutorialName: Find Cauldron
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 15
+    tutorialNumber: 0
+    tutorialName: Find Adventurer
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 16
+    tutorialNumber: 0
+    tutorialName: Find Upgrade Station
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 17
+    tutorialNumber: 0
+    tutorialName: Dismantle Item
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 19
+    tutorialNumber: 0
+    tutorialName: FindTarget
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 18
+    tutorialNumber: 0
+    tutorialName: Find Axe
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
+    loopVideo: 1
+  - tutorialId: 10
+    tutorialNumber: 0
+    tutorialName: Give quest
+    tutorialDescription: dddddddddddddddddddddd
+    video: {fileID: 32900000, guid: 067cf2df113b5fe41ba9009e69f6222c, type: 3}
     loopVideo: 1

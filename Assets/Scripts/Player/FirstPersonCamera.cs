@@ -23,7 +23,9 @@ public class FirstPersonCamera : MonoBehaviour
 
         cameraHorizontalRotation = player != null ? player.localEulerAngles.y : 0f;
 
-        if (lockCursor)
+        if (lockCursor &&
+            (VideoTutorialManager.Instance == null ||
+             !VideoTutorialManager.Instance.IsTutorialOpen))
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
@@ -42,21 +44,23 @@ public class FirstPersonCamera : MonoBehaviour
 
     void Update()
     {
-        if (!canLook)
+        if (!canLook ||
+            (VideoTutorialManager.Instance != null &&
+             VideoTutorialManager.Instance.IsTutorialOpen))
         {
             return;
         }
-        
-        // collecting mouse input
+
+        // Collecting mouse input
         float inputX = Input.GetAxis("Mouse X") * mouseSensitivity;
         float inputY = Input.GetAxis("Mouse Y") * mouseSensitivity;
 
-        // resresentation of camera vertical rotation
+        // Vertical camera rotation
         cameraVerticalRotation -= inputY;
-        cameraVerticalRotation = Mathf.Clamp(cameraVerticalRotation, -90f, 90);
+        cameraVerticalRotation = Mathf.Clamp(cameraVerticalRotation, -90f, 90f);
         transform.localEulerAngles = Vector3.right * cameraVerticalRotation;
 
-        // resresentation of camera horizontal rotation
+        // Horizontal player rotation
         player.Rotate(Vector3.up * inputX);
     }
 

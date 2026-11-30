@@ -18,38 +18,73 @@ public class VideoTutorialPageUI : MonoBehaviour
     [SerializeField] private Button playButton;
     [SerializeField] private Button pauseButton;
     [SerializeField] private Button replayButton;
-
+    [SerializeField] private Button closeButton;
+    
     private RenderTexture renderTexture;
 
-    public void Initialize(VideoTutorialPage page)
+    private bool waitingForPreview;
+    private bool playRequested;
+
+    private void Awake()
     {
-        tutorialNumberText.text = page.tutorialNumber.ToString();
-        tutorialNameText.text = page.tutorialName;
-        tutorialDescriptionText.text = page.tutorialDescription;
-        
-        
-        videoPlayer.clip = page.video;
-        videoPlayer.targetTexture = renderTexture;
-        rawImage.texture = renderTexture;
-
-        videoPlayer.playOnAwake = false;
-        videoPlayer.isLooping = page.loopVideo;
-        videoPlayer.clip = page.video;
-
-        renderTexture = new RenderTexture(1280, 720, 0);
-
-        videoPlayer.targetTexture = renderTexture;
-        rawImage.texture = renderTexture;
-
         playButton.onClick.AddListener(Play);
         pauseButton.onClick.AddListener(Pause);
         replayButton.onClick.AddListener(Replay);
-        
+        closeButton.onClick.AddListener(RequestClose);
+
+        videoPlayer.playOnAwake = false;
+
+        // Video playback is independent of Time.timeScale.
+        videoPlayer.timeReference = VideoTimeReference.Freerun;
+
         videoPlayer.prepareCompleted += OnVideoPrepared;
         videoPlayer.frameReady += OnFrameReady;
-        videoPlayer.sendFrameReadyEvents = true;
+    }
 
-        videoPlayer.Prepare();
+    public void Initialize(VideoTutorialPage page)
+    {
+        Stop();
+
+        tutorialNameText.text = page.tutorialName;
+        tutorialDescriptionText.text = page.tutorialDescription;
+        
+        Debug.Log(
+            $"[VIDEO UI] Tutorial: {page.tutorialName}\n" +
+            $"TMP text: {tutorialNameText.text}\n" +
+            $"TMP object: {tutorialNameText.gameObject.name}\n" +
+            $"TMP active: {tutorialNameText.gameObject.activeInHierarchy}\n" +
+            $"UI instance: {gameObject.name}"
+        );
+
+        if (tutorialNumberText != null)
+            tutorialNumberText.text = page.tutorialNumber.ToString();
+
+        videoPlayer.clip = page.video;
+        videoPlayer.isLooping = page.loopVideo;
+
+        if (renderTexture == null)
+        {
+            renderTexture = new RenderTexture(1280, 720, 0);
+            renderTexture.Create();
+        }
+
+        videoPlayer.targetTexture = renderTexture;
+        rawImage.texture = renderTexture;
+
+        // Clear the previous video's frame.
+        var previous = RenderTexture.active;
+        RenderTexture.active = renderTexture;
+        GL.Clear(true, true, Color.black);
+        RenderTexture.active = previous;
+
+        waitingForPreview = false;
+        playRequested = false;
+
+        if (videoPlayer.clip != null)
+        {
+            videoPlayer.sendFrameReadyEvents = true;
+            videoPlayer.Prepare();
+        }
     }
 
     public void Play()
@@ -57,11 +92,18 @@ public class VideoTutorialPageUI : MonoBehaviour
         if (videoPlayer.clip == null)
             return;
 
+        playRequested = true;
+        waitingForPreview = false;
+
+        videoPlayer.sendFrameReadyEvents = false;
         videoPlayer.Play();
     }
 
     public void Pause()
     {
+        playRequested = false;
+        waitingForPreview = false;
+
         videoPlayer.Pause();
     }
 
@@ -70,37 +112,47 @@ public class VideoTutorialPageUI : MonoBehaviour
         if (videoPlayer.clip == null)
             return;
 
+        playRequested = true;
+        waitingForPreview = false;
+
+        videoPlayer.sendFrameReadyEvents = false;
+
         videoPlayer.Stop();
         videoPlayer.Play();
     }
 
     public void Stop()
     {
+        waitingForPreview = false;
+        playRequested = false;
+
+        videoPlayer.sendFrameReadyEvents = false;
         videoPlayer.Stop();
-    }
-
-    private void OnDestroy()
-    {
-        playButton.onClick.RemoveListener(Play);
-        pauseButton.onClick.RemoveListener(Pause);
-        replayButton.onClick.RemoveListener(Replay);
-
-        videoPlayer.Stop();
-        videoPlayer.targetTexture = null;
-
-        if (renderTexture != null)
-        {
-            renderTexture.Release();
-            Destroy(renderTexture);
-        }
     }
     
-    private bool waitingForPreview;
+    private void RequestClose()
+    {
+        Debug.Log("[VIDEO TUTORIAL] Close button clicked");
+
+        if (VideoTutorialManager.Instance == null)
+        {
+            Debug.LogError("[VIDEO TUTORIAL] VideoTutorialManager.Instance is NULL!");
+            return;
+        }
+
+        VideoTutorialManager.Instance.CloseTutorial();
+    }
 
     private void OnVideoPrepared(VideoPlayer source)
     {
         if (source.clip == null)
             return;
+
+        if (playRequested)
+        {
+            source.Play();
+            return;
+        }
 
         waitingForPreview = true;
 
@@ -114,6 +166,37 @@ public class VideoTutorialPageUI : MonoBehaviour
             return;
 
         waitingForPreview = false;
+
         source.Pause();
+        source.sendFrameReadyEvents = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (playButton != null)
+            playButton.onClick.RemoveListener(Play);
+
+        if (pauseButton != null)
+            pauseButton.onClick.RemoveListener(Pause);
+
+        if (replayButton != null)
+            replayButton.onClick.RemoveListener(Replay);
+        
+        closeButton.onClick.RemoveListener(RequestClose);
+
+        if (videoPlayer != null)
+        {
+            videoPlayer.prepareCompleted -= OnVideoPrepared;
+            videoPlayer.frameReady -= OnFrameReady;
+
+            videoPlayer.Stop();
+            videoPlayer.targetTexture = null;
+        }
+
+        if (renderTexture != null)
+        {
+            renderTexture.Release();
+            Destroy(renderTexture);
+        }
     }
 }

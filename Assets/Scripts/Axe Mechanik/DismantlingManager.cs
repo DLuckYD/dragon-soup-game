@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -57,17 +58,26 @@ public class DismantlingManager : MonoBehaviour
         if (hasQuestTutorialStarted)
             return;
 
-        if (DynamicTutorialManager.Instance?.IsCompleted(TutorialID.DismantleItem) == true)
+        if (DynamicTutorialManager.Instance?.IsCompleted(
+                TutorialID.DismantleItem) == true)
             return;
 
         hasQuestTutorialStarted = true;
 
-        /*DynamicTutorialManager.Instance?.ShowTutorial(
-            TutorialID.FindDismantleAxe,
-            "",
-            "Some items can be dismantled into useful parts. Find an axe to get more reward items!",
-            ""
-        );*/
+        if (VideoTutorialManager.Instance != null)
+        {
+            StartCoroutine(ShowFindAxeTutorial());
+        }
+    }
+
+    private IEnumerator ShowFindAxeTutorial()
+    {
+        // Allow the Adventurer interaction to finish this frame.
+        yield return null;
+
+        VideoTutorialManager.Instance?.ShowTutorial(
+            TutorialID.FindDismantleAxe
+        );
     }
 
     private void Awake()
@@ -84,7 +94,20 @@ public class DismantlingManager : MonoBehaviour
 
     private void Update()
     {
+        if (VideoTutorialManager.Instance != null &&
+            VideoTutorialManager.Instance.IsTutorialOpen)
+        {
+            return;
+        }
+
         UpdateDismantleTutorial();
+
+        if (VideoTutorialManager.Instance != null &&
+            VideoTutorialManager.Instance.IsTutorialOpen)
+        {
+            return;
+        }
+
         HandleDismantling();
     }
 
@@ -342,28 +365,39 @@ public class DismantlingManager : MonoBehaviour
     private bool isDismantleTutorialVisible;
 
     private void UpdateDismantleTutorial()
+{
+    var dynamicTutorial = DynamicTutorialManager.Instance;
+    var videoTutorial = VideoTutorialManager.Instance;
+
+    // No tutorial system is active.
+    if (dynamicTutorial == null && videoTutorial == null)
+        return;
+
+    // Do not process tutorial triggers while a video popup is open.
+    if (videoTutorial != null && videoTutorial.IsTutorialOpen)
+        return;
+
+    if (!hasQuestTutorialStarted)
+        return;
+
+    // Dynamic Tutorial: stop showing hints after dismantling is completed.
+    if (dynamicTutorial != null &&
+        dynamicTutorial.IsCompleted(TutorialID.DismantleItem))
+        return;
+
+    bool hasAxe = IsHoldingRequiredItem(out _);
+
+    // Step 1: Player found and equipped the axe.
+    if (!hasFoundAxe)
     {
-        if (!hasQuestTutorialStarted)
+        if (!hasAxe)
             return;
 
-        var tutorial = DynamicTutorialManager.Instance;
+        hasFoundAxe = true;
 
-        if (tutorial == null || tutorial.IsCompleted(TutorialID.DismantleItem))
-            return;
-
-        bool hasAxe = IsHoldingRequiredItem(out _);
-
-        // Step 1: Find and equip the axe.
-        if (!hasFoundAxe)
+        if (dynamicTutorial != null)
         {
-            if (!hasAxe)
-                return;
-
-            hasFoundAxe = true;
-
-            //tutorial.CompleteTutorial(TutorialID.FindDismantleAxe);
-
-            tutorial.ShowTutorial(
+            dynamicTutorial.ShowTutorial(
                 TutorialID.FindDismantleTarget,
                 "Find",
                 "an item",
@@ -373,62 +407,79 @@ public class DismantlingManager : MonoBehaviour
             isFindTargetTutorialVisible = true;
         }
 
-        // The player must hold the axe to continue.
-        if (!hasAxe)
-        {
-            if (isDismantleTutorialVisible)
-            {
-                tutorial.HideTutorial(TutorialID.DismantleItem);
-                isDismantleTutorialVisible = false;
-            }
+        videoTutorial?.ShowTutorial(TutorialID.FindDismantleTarget);
 
-            return;
+        return;
+    }
+
+    // Player must hold the axe to continue.
+    if (!hasAxe)
+    {
+        if (dynamicTutorial != null && isDismantleTutorialVisible)
+        {
+            dynamicTutorial.HideTutorial(TutorialID.DismantleItem);
+            isDismantleTutorialVisible = false;
         }
 
-        DismantleTarget target = GetDismantleTargetInFront();
-        bool canDismantle = target != null && target.Recipe != null;
+        return;
+    }
 
-        // Step 2: The player found a dismantlable item.
-        if (canDismantle)
+    DismantleTarget target = GetDismantleTargetInFront();
+    bool canDismantle = target != null && target.Recipe != null;
+
+    // Step 2: Player is looking at a dismantlable item.
+    if (canDismantle)
+    {
+        if (isDismantleTutorialVisible)
+            return;
+
+        if (dynamicTutorial != null && isFindTargetTutorialVisible)
         {
-            if (isDismantleTutorialVisible)
-                return;
+            dynamicTutorial.HideTutorial(TutorialID.FindDismantleTarget);
+            isFindTargetTutorialVisible = false;
+        }
 
-            if (isFindTargetTutorialVisible)
-            {
-                tutorial.HideTutorial(TutorialID.FindDismantleTarget);
-                isFindTargetTutorialVisible = false;
-            }
+        isDismantleTutorialVisible = true;
 
-            isDismantleTutorialVisible = true;
-
-            tutorial.ShowTutorial(
+        if (dynamicTutorial != null)
+        {
+            dynamicTutorial.ShowTutorial(
                 TutorialID.DismantleItem,
                 "Hold",
                 dismantleAction.action.GetBindingDisplayString(),
                 "to dismantle the item"
             );
         }
-        else
-        {
-            // The player is no longer looking at a dismantlable item.
-            if (isDismantleTutorialVisible)
-            {
-                tutorial.HideTutorial(TutorialID.DismantleItem);
-                isDismantleTutorialVisible = false;
-            }
 
-            if (!isFindTargetTutorialVisible)
+        videoTutorial?.ShowTutorial(TutorialID.DismantleItem);
+    }
+    else
+    {
+        // Player is no longer looking at a dismantlable item.
+        if (isDismantleTutorialVisible)
+        {
+            if (dynamicTutorial != null)
+                dynamicTutorial.HideTutorial(TutorialID.DismantleItem);
+
+            isDismantleTutorialVisible = false;
+        }
+
+        if (!isFindTargetTutorialVisible)
+        {
+            if (dynamicTutorial != null)
             {
-                tutorial.ShowTutorial(
+                dynamicTutorial.ShowTutorial(
                     TutorialID.FindDismantleTarget,
                     "Find",
                     "an item",
                     "you can dismantle"
                 );
-
-                isFindTargetTutorialVisible = true;
             }
+
+            videoTutorial?.ShowTutorial(TutorialID.FindDismantleTarget);
+
+            isFindTargetTutorialVisible = true;
         }
     }
+}
 }

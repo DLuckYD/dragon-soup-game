@@ -59,6 +59,12 @@ public class PlayerInteraction : MonoBehaviour
 
     void Update()
     {
+        if (VideoTutorialManager.Instance != null &&
+            VideoTutorialManager.Instance.IsTutorialOpen)
+        {
+            return;
+        }
+
         GetLookedAtItem();
         if (upgradeAction.action.WasPressedThisFrame())
         {
@@ -141,7 +147,6 @@ public class PlayerInteraction : MonoBehaviour
             }
             else
             {
-
                 if (hotbarManager.IsHotbarEmpty())
                 {
                     OnInteraction?.Invoke(TutorialID.UpgradeItem, "Press", $"{upgradeAction.action.GetBindingDisplayString()}", "to upgrade item. Add the item to your inventory first.");
@@ -384,6 +389,12 @@ public class PlayerInteraction : MonoBehaviour
                 "Press",
                 pickUpAction.action.GetBindingDisplayString(),
                 "to pick up"
+            );
+        }
+        if (item != null)
+        {
+            VideoTutorialManager.Instance?.ShowTutorial(
+                TutorialID.ItemPickUp
             );
         }
     }
@@ -832,6 +843,7 @@ public class PlayerInteraction : MonoBehaviour
                         "Recipe",
                         "to start cooking"
                     );
+                    VideoTutorialManager.Instance?.ShowTutorial(TutorialID.ChooseRecipe);
                 }
 
             }
