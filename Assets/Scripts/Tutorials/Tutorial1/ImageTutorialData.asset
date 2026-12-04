@@ -13,36 +13,104 @@ MonoBehaviour:
   m_Name: ImageTutorialData
   m_EditorClassIdentifier: Assembly-CSharp::ImageTutorialData
   pages:
-  - image: {fileID: 21300000, guid: e26bf70ff9e7a804caf847daea794ed1, type: 3}
+  - image: {fileID: 21300000, guid: eadf81486c8a8c945abe6a1190069273, type: 3}
+    tutorialNumber: 0
+    tutorialName: Movement
+    tutorialDescription: Use WASD to move around, Space to jump, and Ctrl to crouch.
+      Explore the tavern and get familiar with your surroundings.
+  - image: {fileID: 21300000, guid: 8a9dd6c396cdfac48b8b416232495d8c, type: 3}
     tutorialNumber: 1
-    tutorialName: Tutorial 1
-    tutorialDescription: 'This is placeholder for tutorial 1 This is placeholder
-      for tutorial 1 This is placeholder for tutorial 1 This is placeholder for tutorial
-      1 This is placeholder for tutorial 1 This is placeholder for tutorial 1 This
-      is placeholder for tutorial 1 This is placeholder for tutorial 1 This is placeholder
-      for tutorial 1 This is placeholder for tutorial 1 This is placeholder for tutorial
-      1 '
-  - image: {fileID: 21300000, guid: 94dd575875f27344e9dfe8c5ecafe847, type: 3}
+    tutorialName: Camera Look
+    tutorialDescription: Move your mouse to look around. Look in different directions
+      to explore your surroundings and find interactive objects.
+  - image: {fileID: 21300000, guid: 10c9d7326dcff264ab98f60c219a86ee, type: 3}
     tutorialNumber: 2
-    tutorialName: Tutorial 2
-    tutorialDescription: 'This is placeholder for tutorial 2 This is placeholder
-      for tutorial 2 This is placeholder for tutorial 2 This is placeholder for tutorial
-      2 This is placeholder for tutorial 2 This is placeholder for tutorial 2 This
-      is placeholder for tutorial 2 This is placeholder for tutorial 2 This is placeholder
-      for tutorial 2 This is placeholder for tutorial 2 '
-  - image: {fileID: 21300000, guid: 9c0338e564ad4ff4a87071bd6e9ec4af, type: 3}
+    tutorialName: Item Pick Up
+    tutorialDescription: Look at an item and press E to pick it up. You can carry
+      objects and use them for cooking, upgrades, or quests.
+  - image: {fileID: 21300000, guid: 6bc0667faf21a7347aef6f6d3641d0ea, type: 3}
     tutorialNumber: 3
-    tutorialName: Tutorial 3
-    tutorialDescription: 'This is placeholder for tutorial 3 This is placeholder
-      for tutorial 3 This is placeholder for tutorial 3 This is placeholder for tutorial
-      3 This is placeholder for tutorial 3 This is placeholder for tutorial 3 '
-  - image: {fileID: 21300000, guid: 8aa4adcbf62886845a83d531fd618ff4, type: 3}
+    tutorialName: Item Drop
+    tutorialDescription: Press E to drop the item you are holding. This allows you
+      to place objects in the world and free your hands.
+  - image: {fileID: 21300000, guid: 8df813e91e19a6a4585698c040bd218e, type: 3}
     tutorialNumber: 4
-    tutorialName: Tutorial 4
-    tutorialDescription: This is placeholder for tutorial 1 This is placeholder for
-      tutorial 4This is placeholder for tutorial 4This is placeholder for tutorial
-      4
-  - image: {fileID: 21300000, guid: 8ff63be3351ac654c8550afcc49c33e9, type: 3}
+    tutorialName: Add To Inventory
+    tutorialDescription: Store the item you are holding in your inventory using Q.
+      Items in your inventory can be used later for cooking, upgrades, and quests.
+  - image: {fileID: 21300000, guid: a7c58d6a59f13664c8f372fe8b4dfe3c, type: 3}
     tutorialNumber: 5
-    tutorialName: Tutorial 5
-    tutorialDescription: This is placeholder for tutorial 5
+    tutorialName: Drop From Inventory
+    tutorialDescription: Select an item from your inventory and drop it into the
+      world by pressing Q. Use this when you need to free up inventory space.
+  - image: {fileID: 21300000, guid: ba49bababef324842a4f4e34b508ab8d, type: 3}
+    tutorialNumber: 6
+    tutorialName: Open Cook Book
+    tutorialDescription: Open your cookbook by pressing TAB  to discover available
+      recipes. Each recipe shows the ingredients needed to prepare a meal.
+  - image: {fileID: 21300000, guid: a5adb155c30fb584d9a042ad10463cda, type: 3}
+    tutorialNumber: 7
+    tutorialName: Choose Recipe
+    tutorialDescription: Choose a recipe (LMB) from your cookbook to start cooking.
+      Make sure you have all the required ingredients before selecting it.
+  - image: {fileID: 21300000, guid: 0944243e44eb2ea42a7ad1fe5c2a3393, type: 3}
+    tutorialNumber: 8
+    tutorialName: Add Ingredient
+    tutorialDescription: When the cooking timer turns red, press E to add the next
+      ingredient. Follow the timer carefully to avoid ruining your dish.
+  - image: {fileID: 21300000, guid: 75f158e51cb4d7f488c8862725465bbc, type: 3}
+    tutorialNumber: 9
+    tutorialName: Upgrade Item
+    tutorialDescription: Use the upgrade station to improve items for adventurers.
+      Place the required item in your inventory and press R.
+  - image: {fileID: 21300000, guid: a761554d295a7c145865e3b4821feebd, type: 3}
+    tutorialNumber: 10
+    tutorialName: Talk To Adventurer To Give Quest
+    tutorialDescription: Talk to an adventurer (T) and offer them a quest. Adventurers
+      can collect ingredients that you need for cooking .
+  - image: {fileID: 21300000, guid: cdf367769d839384bbe99872630f5c87, type: 3}
+    tutorialNumber: 11
+    tutorialName: Talk To Adventurer To Get Request
+    tutorialDescription: Talk to adventurers (T) to discover what they need. Accept
+      their requests and prepare the required  items to earn rewards.
+  - image: {fileID: 21300000, guid: 6db544d144375ca4a9f77f0a0dd64ee6, type: 3}
+    tutorialNumber: 12
+    tutorialName: Give Item To Adventurer
+    tutorialDescription: Give the requested item (T) to the adventurer to complete
+      their request. Make sure you have the correct item ready before interacting.
+  - image: {fileID: 21300000, guid: 265f0b0383d499045b83d5b80209a11e, type: 3}
+    tutorialNumber: 13
+    tutorialName: Talk To Dark Entity
+    tutorialDescription: Interact (T) with the mysterious Dark Entity to explore
+      its offers. It may provide useful resources, but its assistance can come at
+      a cost.
+  - image: {fileID: 21300000, guid: 913ea20c4c153864eb4ed7630809d750, type: 3}
+    tutorialNumber: 14
+    tutorialName: Find Cauldron
+    tutorialDescription: Find the cauldron inside your tavern. This is where you
+      prepare meals  and access the cooking system.
+  - image: {fileID: 21300000, guid: 29594376eeec8ad46a35dad7eda14294, type: 3}
+    tutorialNumber: 15
+    tutorialName: Find Adventurer
+    tutorialDescription: Find an adventurer and talk to them (T) to obtain useful
+      ingredients. Send them on quests to collect the resources you need for cooking.
+  - image: {fileID: 21300000, guid: 3d0489ad88244474a8b6e1a748551d3d, type: 3}
+    tutorialNumber: 16
+    tutorialName: Find Upgrade Station
+    tutorialDescription: Find the upgrade station to improve equipment for adventurers.
+      You will need the correct item and materials to perform upgrades.
+  - image: {fileID: 21300000, guid: b4ae743f2285c804dace3aa78781cea6, type: 3}
+    tutorialNumber: 17
+    tutorialName: Dismantle Item
+    tutorialDescription: Hold K while looking at a suitable object. Keep holding
+      until the progress bar is full to break the item into useful materials.
+  - image: {fileID: 21300000, guid: 33b8d711491f82845ab67a00c8889bff, type: 3}
+    tutorialNumber: 18
+    tutorialName: Find Dismantle Axe
+    tutorialDescription: Find the dismantling axe and equip it. You can use it to
+      break down certain objects and obtain materials for other tasks.
+  - image: {fileID: 21300000, guid: 89c83b96d8b773c418b23745119942c0, type: 3}
+    tutorialNumber: 19
+    tutorialName: Find Dismantle Target
+    tutorialDescription: With the dismantling axe equipped, look for objects that
+      can be dismantled. Breaking them down provides useful materials.

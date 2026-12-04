@@ -20,6 +20,9 @@ public class VideoTutorialPageUI : MonoBehaviour
     [SerializeField] private Button replayButton;
     [SerializeField] private Button closeButton;
     
+    [Header("Video Playback Settings")]
+    [SerializeField] private bool autoPlayVideo = true;
+    
     private RenderTexture renderTexture;
 
     private bool waitingForPreview;
@@ -148,14 +151,18 @@ public class VideoTutorialPageUI : MonoBehaviour
         if (source.clip == null)
             return;
 
-        if (playRequested)
+        // Automatically start video playback
+        if (autoPlayVideo || playRequested)
         {
+            waitingForPreview = false;
+            source.sendFrameReadyEvents = false;
+
             source.Play();
             return;
         }
 
+        // Show the first frame and wait for Play button
         waitingForPreview = true;
-
         source.frame = 0;
         source.Play();
     }

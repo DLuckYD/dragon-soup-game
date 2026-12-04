@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 9034976365751397969}
   - component: {fileID: 211334936990884793}
   m_Layer: 5
-  m_Name: Tutorial name (1)
+  m_Name: Tutorial number
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -34,7 +34,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -417, y: 275}
+  m_AnchoredPosition: {x: -695, y: 221}
   m_SizeDelta: {x: 500, y: 140}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9034976365751397969
@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 0
+  m_text: 11
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5db33aab5b824ef40b5fa4bf8d37e160, type: 2}
   m_sharedMaterial: {fileID: -6335320141398307661, guid: 5db33aab5b824ef40b5fa4bf8d37e160, type: 2}
@@ -344,6 +344,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -53
       objectReference: {fileID: 0}
+    - target: {fileID: 2571546578008704611, guid: 350007fd036f94146b92ecf426192da2, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -110
+      objectReference: {fileID: 0}
     - target: {fileID: 3150518443052689562, guid: 350007fd036f94146b92ecf426192da2, type: 3}
       propertyPath: closeButton
       value: 
@@ -484,6 +488,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: -1
       objectReference: {fileID: 0}
+    - target: {fileID: 4571863234545774369, guid: 350007fd036f94146b92ecf426192da2, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -110
+      objectReference: {fileID: 0}
     - target: {fileID: 4836208682899417952, guid: 350007fd036f94146b92ecf426192da2, type: 3}
       propertyPath: m_text
       value: dddddddddddddddddddddd
@@ -567,6 +575,10 @@ PrefabInstance:
     - target: {fileID: 7750632371716434997, guid: 350007fd036f94146b92ecf426192da2, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 281
+      objectReference: {fileID: 0}
+    - target: {fileID: 7750632371716434997, guid: 350007fd036f94146b92ecf426192da2, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -110
       objectReference: {fileID: 0}
     - target: {fileID: 7893843165226588808, guid: 350007fd036f94146b92ecf426192da2, type: 3}
       propertyPath: m_Looping
