@@ -76,6 +76,8 @@ public class MainMenuUIManager : MonoBehaviour
 
     public void QuitGame()
     {
+        Debug.Log("[MENU] Quit button clicked");
+
         WwiseAudioManager.Instance.PostEvent("Ui_Button_Cancel", gameObject);
         Debug.Log("Quit Game");
         Application.Quit();
