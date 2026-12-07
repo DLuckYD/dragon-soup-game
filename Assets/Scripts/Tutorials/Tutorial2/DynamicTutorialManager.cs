@@ -20,6 +20,18 @@ public class DynamicTutorialManager : MonoBehaviour
     private Coroutine timedTutorialCoroutine;
     private bool isTimedTutorialActive;
 
+    private class PendingTutorial
+    {
+        public string prefix;
+        public string key;
+        public string action;
+    }
+
+    private readonly Dictionary<TutorialID, PendingTutorial> pendingTutorials = new();
+    private readonly List<TutorialID> pendingOrder = new();
+
+    private bool isCompletingTutorial;
+
     private readonly Dictionary<TutorialID, TutorialID> nextTutorial = new()
 {
     { TutorialID.Movement, TutorialID.CameraLook },
@@ -77,30 +89,70 @@ public class DynamicTutorialManager : MonoBehaviour
     }
 
     public void ShowTutorial(
-        TutorialID id,
-        string prefix,
-        string key,
-        string action)
+    TutorialID id,
+    string prefix,
+    string key,
+    string action)
     {
         if (IsCompleted(id))
             return;
 
-        // Already showing this tutorial.
         if (activeTutorial == id)
             return;
 
+        // Another tutorial is currently displayed.
+        // Remember this one instead of ignoring it.
+        if (activeTutorial.HasValue)
+        {
+            pendingTutorials[id] = new PendingTutorial
+            {
+                prefix = prefix,
+                key = key,
+                action = action
+            };
+
+            if (!pendingOrder.Contains(id))
+                pendingOrder.Add(id);
+
+            return;
+        }
+
+        pendingTutorials.Remove(id);
+        pendingOrder.Remove(id);
+
+        activeTutorial = id;
+        notificationUI.ShowMessage(prefix, key, action);
+    }
+
+    private void TryShowPendingTutorial()
+    {
         if (activeTutorial.HasValue)
             return;
 
-        activeTutorial = id;
+        while (pendingOrder.Count > 0)
+        {
+            int index = pendingOrder.Count - 1;
+            TutorialID id = pendingOrder[index];
 
-        notificationUI.ShowMessage(prefix, key, action);
+            pendingOrder.RemoveAt(index);
 
-        //GameEventLogger.Log(
-        //    "Tutorial",
-        //    "Shown",
-        //    id.ToString()
-        //);
+            if (!pendingTutorials.TryGetValue(id, out PendingTutorial pending))
+                continue;
+
+            pendingTutorials.Remove(id);
+
+            if (IsCompleted(id))
+                continue;
+
+            ShowTutorial(
+                id,
+                pending.prefix,
+                pending.key,
+                pending.action
+            );
+
+            return;
+        }
     }
 
     public void ShowTimedTutorial(
@@ -145,6 +197,11 @@ public class DynamicTutorialManager : MonoBehaviour
 
     public void HideTutorial(TutorialID id)
     {
+        // Remove the tutorial from the pending list,
+        // even if it is not currently visible.
+        pendingTutorials.Remove(id);
+        pendingOrder.Remove(id);
+
         if (activeTutorial != id)
             return;
 
@@ -159,11 +216,8 @@ public class DynamicTutorialManager : MonoBehaviour
 
         notificationUI.HideMessage();
 
-        //GameEventLogger.Log(
-        //    category: "Tutorial",
-        //    action: "TutorialHidden",
-        //    target: id.ToString()
-        //);
+        if (!isCompletingTutorial)
+            TryShowPendingTutorial();
     }
 
     public void CompleteTutorial(TutorialID id)
@@ -171,20 +225,21 @@ public class DynamicTutorialManager : MonoBehaviour
         if (!completedTutorials.Add(id))
             return;
 
+        pendingTutorials.Remove(id);
+        pendingOrder.Remove(id);
+
+        isCompletingTutorial = true;
         HideTutorial(id);
+        isCompletingTutorial = false;
 
         Debug.Log($"[TUTORIAL] Completed: {id}");
-
-        //GameEventLogger.Log(
-        //    category: "Tutorial",
-        //    action: "Completed",
-        //    target: id.ToString()
-        //);
 
         if (nextTutorial.TryGetValue(id, out TutorialID next))
         {
             ShowNextTutorial(next);
         }
+
+        TryShowPendingTutorial();
     }
 
     private void ShowNextTutorial(TutorialID id)

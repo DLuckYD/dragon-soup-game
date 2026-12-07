@@ -317,7 +317,7 @@
                 {
                     "name": "",
                     "id": "ce55484f-3b79-4fc0-ac4b-8dd77f120f1c",
-                    "path": "<Keyboard>/k",
+                    "path": "<Mouse>/rightButton",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",

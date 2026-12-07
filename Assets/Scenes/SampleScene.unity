@@ -8576,7 +8576,7 @@ MonoBehaviour:
   recipeProcessManager: {fileID: 734968605}
   cauldronUI: {fileID: 1221041479}
   addIngredientTime: 10
-  addIngredientAction: {fileID: 0}
+  addIngredientAction: {fileID: -5323605012850819524, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!114 &680585411
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11853,7 +11853,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1170203980
 Transform:
   m_ObjectHideFlags: 0
@@ -13387,7 +13387,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1308272638
 RectTransform:
   m_ObjectHideFlags: 0
@@ -31921,7 +31921,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3642988600499358258, guid: 92d8a163757e62741b25c01d038c1715, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4608891866243864390, guid: 92d8a163757e62741b25c01d038c1715, type: 3}
       propertyPath: m_IsActive

@@ -155,12 +155,9 @@ public class ImageTutorialManager : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Z))
+        if (isTutorialOpen && Input.GetKeyDown(KeyCode.Escape))
         {
-            if (isTutorialOpen)
-                CloseTutorial();
-            else
-                ShowTutorial(testTutorial);
+            CloseTutorial();
         }
     }
 
