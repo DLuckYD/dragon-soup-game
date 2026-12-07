@@ -91,7 +91,7 @@ PrefabInstance:
       addedObject: {fileID: 138936076047769832}
     - targetCorrespondingSourceObject: {fileID: -5568371526223589888, guid: a45b6a98220154147b3eb052f7c27626, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5042555799473921063}
+      addedObject: {fileID: 1346983376701113685}
   m_SourcePrefab: {fileID: 100100000, guid: a45b6a98220154147b3eb052f7c27626, type: 3}
 --- !u!1 &1501543841725994967 stripped
 GameObject:
@@ -115,6 +115,7 @@ MonoBehaviour:
   isHeld: 0
   type: 0
   Value: 1
+  canBeTraded: 1
   canBeModified: 1
   currentState: 0
   isUpgraded: 0
@@ -226,16 +227,16 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 2.2894728
-  m_Height: 2.67865
-  m_Direction: 1
+  m_Radius: 1.54
+  m_Height: 5.8
+  m_Direction: 2
   m_Center: {x: 2.795209e-20, y: 0.0000006556511, z: -1.8471993e-14}
---- !u!64 &5042555799473921063
-MeshCollider:
+--- !u!136 &1346983376701113685
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -249,10 +250,11 @@ MeshCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 1
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 2534964839176971238, guid: a45b6a98220154147b3eb052f7c27626, type: 3}
+  serializedVersion: 2
+  m_Radius: 2.2894728
+  m_Height: 2.67865
+  m_Direction: 1
+  m_Center: {x: 2.795209e-20, y: 0.0000006556511, z: -1.8471993e-14}

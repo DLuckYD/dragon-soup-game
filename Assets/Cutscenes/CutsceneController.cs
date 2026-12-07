@@ -29,6 +29,11 @@ public class CutscenePlayer : MonoBehaviour
     [Header("Ending - End Panel")]
     [SerializeField] private GameObject endingPanel;
     [SerializeField] private Button returnToMainMenuButton;
+    
+    [Header("Performance Diagnostics")]
+    [SerializeField] private bool enableLoadingDiagnostics = false;
+
+    [SerializeField] private int diagnosticFrameRate = 5;
 
     private VideoPlayer activePlayer;
     private CutsceneType activeType = CutsceneType.None;
@@ -218,11 +223,21 @@ public class CutscenePlayer : MonoBehaviour
 
     private void LoadTargetScene()
     {
-        // A new scene should not inherit the cutscene pause.
         Time.timeScale = 1f;
+
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
         isPlaying = false;
-        SceneManager.LoadScene(sceneAfterVideo);
+
+        if (enableLoadingDiagnostics)
+        {
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = diagnosticFrameRate;
+
+            Debug.Log("[Diagnostics] FPS limit enabled.");
+        }
+
+        SceneManager.LoadSceneAsync(sceneAfterVideo);
     }
 }

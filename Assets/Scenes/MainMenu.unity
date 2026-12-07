@@ -16049,7 +16049,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b13b36de5af95b4b87927c3dcc0b213, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameEventLogger
-  flushEveryEvent: 1
 --- !u!4 &1530960986
 Transform:
   m_ObjectHideFlags: 0
@@ -23026,6 +23025,14 @@ PrefabInstance:
       propertyPath: participantIdInput
       value: 
       objectReference: {fileID: 2135066688}
+    - target: {fileID: 7906528315558840110, guid: 51f0f5ea62e413a4f945e74d097d1af5, type: 3}
+      propertyPath: diagnosticFrameRate
+      value: 240
+      objectReference: {fileID: 0}
+    - target: {fileID: 7906528315558840110, guid: 51f0f5ea62e413a4f945e74d097d1af5, type: 3}
+      propertyPath: enableLoadingDiagnostics
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8869136446158043918, guid: 51f0f5ea62e413a4f945e74d097d1af5, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

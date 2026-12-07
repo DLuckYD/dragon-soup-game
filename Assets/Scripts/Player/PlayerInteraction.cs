@@ -45,11 +45,13 @@ public class PlayerInteraction : MonoBehaviour
     private void OnEnable()
     {
         HotbarManager.OnRequestEquipSlot += HandleRequestEquipSlot;
+        HotbarManager.OnSlotClearedByConsumption += HandleConsumedSlot;
     }
 
     private void OnDisable()
     {
         HotbarManager.OnRequestEquipSlot -= HandleRequestEquipSlot;
+        HotbarManager.OnSlotClearedByConsumption -= HandleConsumedSlot;
     }
 
     private void HandleRequestEquipSlot(int index)
@@ -994,5 +996,27 @@ public class PlayerInteraction : MonoBehaviour
         EquipHotbarSlot(index);
 
         Debug.Log("[PLAYER LOAD] Restored active hotbar slot: " + index);
+    }
+    
+    private void HandleConsumedSlot(int slotIndex)
+    {
+        // Ignore slots that are not currently equipped
+        if (slotIndex != activeHotbarIndex)
+            return;
+
+        // Only clear equipped stackable items
+        if (heldStackableVisual == null ||
+            heldItem != heldStackableVisual)
+            return;
+
+        ClearHands(dropWorldItem: false);
+
+        activeHotbarIndex = -1;
+
+        ResetHighlite();
+
+        OnEndedInteraction?.Invoke(TutorialID.AddToInventory);
+
+        Debug.Log("[INVENTORY] Equipped stack was consumed. Hands cleared.");
     }
 }

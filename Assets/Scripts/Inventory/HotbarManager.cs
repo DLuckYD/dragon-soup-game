@@ -11,7 +11,8 @@ public class HotbarManager : MonoBehaviour
     [SerializeField] private ItemDatabase itemDatabase;
 
     public static event Action<int> OnRequestEquipSlot;
-
+    public static event Action<int> OnSlotClearedByConsumption;
+    
     [Header("Drop Point for Items")]
     public Transform dropPoint;
 
@@ -207,22 +208,35 @@ public class HotbarManager : MonoBehaviour
     public void RemoveItemDataAmount(IngredientData data, int amount)
     {
         int remaining = amount;
+
         for (int i = 0; i < slots.Length; i++)
         {
             var s = slots[i];
+
             if (s.itemData == data)
             {
                 if (s.amount >= remaining)
                 {
                     s.amount -= remaining;
-                    if (s.amount <= 0) s.Clear();
-                    else s.UpdateUI();
+
+                    if (s.amount <= 0)
+                    {
+                        s.Clear();
+                        OnSlotClearedByConsumption?.Invoke(i);
+                    }
+                    else
+                    {
+                        s.UpdateUI();
+                    }
+
                     return;
                 }
                 else
                 {
                     remaining -= s.amount;
+
                     s.Clear();
+                    OnSlotClearedByConsumption?.Invoke(i);
                 }
             }
         }
