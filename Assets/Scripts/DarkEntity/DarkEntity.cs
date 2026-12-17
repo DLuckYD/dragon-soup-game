@@ -94,6 +94,7 @@ public class DarkEntity : MonoBehaviour
         }
 
         darkEntityUsageCount++;
+        GameEventLogger.SaveMetrics();
 
         Debug.Log($"[DARK ENTITY] Deal accepted. Usage count: {darkEntityUsageCount}");
 

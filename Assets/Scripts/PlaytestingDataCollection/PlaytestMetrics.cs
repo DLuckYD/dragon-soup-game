@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlaytestMetrics : MonoBehaviour
 {
@@ -38,6 +39,12 @@ public class PlaytestMetrics : MonoBehaviour
     private int destroyedItems;
     private int badItems;
 
+    // Tutorial configuration: 0 = unknown, 1 = Image, 2 = Dynamic, 3 = Video.
+    private int tutorialType;
+    // Last observed value of the existing gameplay counter (not a second counter).
+    private int darkEntityCount;
+    private DarkEntity darkEntity;
+
     [Serializable]
     public class DurationResult
     {
@@ -64,11 +71,16 @@ public class PlaytestMetrics : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private void OnDestroy()
     {
-        if (Instance == this) Instance = null;
+        if (Instance == this)
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            Instance = null;
+        }
     }
 
     public void ResetMetrics()
@@ -94,6 +106,78 @@ public class PlaytestMetrics : MonoBehaviour
         abandonedQuests = 0;
         destroyedItems = 0;
         badItems = 0;
+        tutorialType = 0;
+        darkEntityCount = 0;
+        darkEntity = null;
+
+        // Also handle sessions started when the gameplay scene is already loaded.
+        CaptureTutorialType(SceneManager.GetActiveScene());
+    }
+
+    // ==================== TUTORIAL ====================
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (metricsFinished || !GameEventLogger.IsSessionActive || tutorialType != 0)
+            return;
+
+        if (CaptureTutorialType(scene))
+            GameEventLogger.SaveMetrics();
+    }
+
+    private bool CaptureTutorialType(Scene scene)
+    {
+        if (tutorialType != 0 || !scene.IsValid() || !scene.isLoaded)
+            return false;
+
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            if (root.name != "Hud")
+                continue;
+
+            Transform image = root.transform.Find("ImageTutorial");
+            Transform dynamicTutorial = root.transform.Find("DynamicTutorial");
+            Transform video = root.transform.Find("VideoTutorialNew");
+
+            if (image == null && dynamicTutorial == null && video == null)
+                continue;
+
+            // Read the configured checkbox state, even if the whole HUD is hidden.
+            bool imageActive = image != null && image.gameObject.activeSelf;
+            bool dynamicActive = dynamicTutorial != null && dynamicTutorial.gameObject.activeSelf;
+            bool videoActive = video != null && video.gameObject.activeSelf;
+
+            int activeCount = (imageActive ? 1 : 0)
+                            + (dynamicActive ? 1 : 0)
+                            + (videoActive ? 1 : 0);
+
+            if (activeCount != 1)
+            {
+                Debug.LogWarning("[METRICS] Exactly one tutorial must be active. Tutorial type remains 0.");
+                return false;
+            }
+
+            tutorialType = imageActive ? 1 : (dynamicActive ? 2 : 3);
+            Debug.Log("[METRICS] Tutorial type: " + tutorialType);
+            return true;
+        }
+
+        return false;
+    }
+
+    // ==================== DARK ENTITY ====================
+
+    private int GetDarkEntityCount()
+    {
+        if (darkEntity == null)
+            darkEntity = UnityEngine.Object.FindFirstObjectByType<DarkEntity>(
+                FindObjectsInactive.Include);
+
+        if (darkEntity != null)
+            darkEntityCount = darkEntity.DarkEntityUsageCount;
+
+        // Preserve the last recorded count if the gameplay object has been destroyed.
+        return darkEntityCount;
     }
 
     // ==================== COOKING ====================
@@ -315,6 +399,8 @@ public class PlaytestMetrics : MonoBehaviour
             dishCompletionTime,
             questCompletionTime,
             totalPlaytime,
+            tutorialType,
+            darkEntityCount = GetDarkEntityCount(),
             questsPending = pendingQuests,
             completedQuests,
             abandonedQuests,
@@ -331,6 +417,8 @@ public class PlaytestMetrics : MonoBehaviour
             dishCompletionTime = Array.Empty<DurationResult>(),
             questCompletionTime = Array.Empty<DurationResult>(),
             totalPlaytime,
+            tutorialType = 0,
+            darkEntityCount = 0,
             questsPending = 0,
             completedQuests = 0,
             abandonedQuests = 0,
