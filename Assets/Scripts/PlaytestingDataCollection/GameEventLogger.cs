@@ -57,9 +57,22 @@ public sealed class GameEventLogger : MonoBehaviour
         try
         {
             participantId = id.Trim();
-            sessionFolder = Path.Combine(Application.persistentDataPath, "GameLogs", participantId);
+            string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            sessionFolder = Path.Combine(desktopPath, "GameLogs", participantId);
+            
             Directory.CreateDirectory(sessionFolder);
-            outputPath = Path.Combine(sessionFolder, participantId + "_results.json");
+            int attempt = 1;
+
+            do
+            {
+                outputPath = Path.Combine(
+                    sessionFolder,
+                    $"{participantId}_results_{attempt}.json"
+                );
+
+                attempt++;
+            }
+            while (File.Exists(outputPath));
 
             hardware = new HardwareInfo
             {
