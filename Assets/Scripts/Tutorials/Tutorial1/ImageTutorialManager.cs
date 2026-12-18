@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 public class ImageTutorialManager : MonoBehaviour
 {
@@ -14,6 +15,9 @@ public class ImageTutorialManager : MonoBehaviour
     [SerializeField] private Button previousWindowButton;
     [SerializeField] private Button closeWindowButton;
 
+    [Header("Input")]
+    [SerializeField] private InputActionReference openTutorialAction;
+
     [Header("Testing")]
     [SerializeField] private ImageTutorialData testTutorial;
 
@@ -24,6 +28,12 @@ public class ImageTutorialManager : MonoBehaviour
 
     private int currentPageIndex;
     private int totalPages;
+
+    private void OnEnable()
+    {
+        if (openTutorialAction != null)
+            openTutorialAction.action.Enable();
+    }
 
     private void Start()
     {
@@ -89,7 +99,7 @@ public class ImageTutorialManager : MonoBehaviour
         UpdatePagePosition();
         UpdateNavigationButtons();
     }
-    
+
     public void PreviousWindow()
     {
         Debug.Log($"[PREVIOUS] Clicked! Current index: {currentPageIndex}");
@@ -155,7 +165,19 @@ public class ImageTutorialManager : MonoBehaviour
 
     private void Update()
     {
-        if (isTutorialOpen && Input.GetKeyDown(KeyCode.Escape))
+        // Open tutorial with Z
+        if (!isTutorialOpen &&
+            openTutorialAction != null &&
+            openTutorialAction.action.WasPressedThisFrame())
+        {
+            ShowTutorial(testTutorial);
+            return;
+        }
+
+        // Close tutorial with Escape
+        if (isTutorialOpen &&
+            Keyboard.current != null &&
+            Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             CloseTutorial();
         }
